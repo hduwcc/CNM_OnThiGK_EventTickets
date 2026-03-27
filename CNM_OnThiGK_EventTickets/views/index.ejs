@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Vé Sự Kiện</title>
+    <style>
+         :root {
+            --primary-color: #4a90e2;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --bg-color: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background-color: var(--bg-color);
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #2c3e50;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+        
+        .btn-add {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-edit {
+            background-color: #f1c40f;
+            color: #333;
+            font-size: 13px;
+        }
+        
+        .btn-edit:hover {
+            background-color: #f39c12;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 13px;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th {
+            background-color: #f2f4f6;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: #fafafa;
+        }
+        
+        .ticket-info {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .date-info {
+            font-size: 12px;
+            color: #95a5a6;
+            display: block;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            background: #eee;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .img-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .action-group {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Danh Sách Vé</h1>
+            <a href="/form" class="btn btn-add">+ Tạo vé mới</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Thông tin sự kiện</th>
+                    <th>Người mua</th>
+                    <th>Loại vé</th>
+                    <th>Số lượng</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Ảnh</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (tickets.length === 0) { %>
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                            Chưa có vé nào được tạo.
+                        </td>
+                    </tr>
+                    <% } %>
+
+                        <% tickets.forEach(t => { %>
+                            <tr>
+                                <td>
+                                    <span class="ticket-info"><%= t.eventName %></span>
+                                    <span class="date-info">Ngày: <%= t.eventDate %></span>
+                                </td>
+                                <td>
+                                    <%= t.holderName %>
+                                </td>
+                                <td>
+                                    <%= t.category %>
+                                </td>
+                                <td>
+                                    <%= t.quantity %>
+                                </td>
+                                <td style="font-weight: bold; color: var(--primary-color);">
+                                    $
+                                    <%= t.totalAmount %>
+                                </td>
+                                <td>
+                                    <span class="status-badge"><%= t.status %></span>
+                                </td>
+                                <td>
+                                    <% if (t.imageUrl) { %>
+                                        <img src="<%= t.imageUrl %>" class="img-preview" alt="Ticket">
+                                        <% } else { %>
+                                            <div style="width: 60px; height: 60px; background: #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #aaa;">No Image</div>
+                                            <% } %>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <a href="/form/<%= t.ticketId %>" class="btn btn-edit">Sửa</a>
+                                        <form action="/tickets/delete/<%= t.ticketId %>" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vé này?')">
+                                            <button type="submit" class="btn btn-delete">Xóa</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>

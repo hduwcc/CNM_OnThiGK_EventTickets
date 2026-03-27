@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>
+        <%= ticket ? "Chỉnh sửa vé" : "Tạo vé mới" %>
+    </title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f6;
+            margin: 40px;
+        }
+        
+        .form-container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        
+        input:focus,
+        select:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+        }
+        
+        .btn-submit {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-submit:hover {
+            background: #0056b3;
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .error-msg {
+            background: #fff3f3;
+            color: #dc3545;
+            padding: 10px;
+            border-left: 4px solid #dc3545;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h1>
+            <%= ticket ? "Cập nhật vé" : "Tạo vé mới" %>
+        </h1>
+
+        <% if (typeof error !== "undefined" && error) { %>
+            <div class="error-msg">⚠️
+                <%= error %>
+            </div>
+            <% } %>
+
+                <form action="/tickets/upsert<%= ticket ? `/${ticket.ticketId}` : '' %>" method="POST" enctype="multipart/form-data">
+
+                    <div class="form-group">
+                        <label>Tên sự kiện</label>
+                        <input type="text" name="eventName" placeholder="Ví dụ: Concert BlackPink" value="<%= ticket?.eventName || '' %>" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tên người sở hữu</label>
+                        <input type="text" name="holderName" placeholder="Nhập tên khách hàng" value="<%= ticket?.holderName || '' %>" required>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Hạng vé</label>
+                            <select name="category">
+                    <option value="Standard" <%= ticket?.category === 'Standard' ? "selected" : "" %>>Standard</option>
+                    <option value="VIP" <%= ticket?.category === 'VIP' ? "selected" : "" %>>VIP</option>
+                    <option value="VVIP" <%= ticket?.category === 'VVIP' ? "selected" : "" %>>VVIP</option>
+                </select>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Trạng thái</label>
+                            <select name="status">
+                    <option value="Upcoming" <%= ticket?.status === 'Upcoming' ? "selected" : "" %>>Sắp diễn ra</option>
+                    <option value="Sold" <%= ticket?.status === 'Sold' ? "selected" : "" %>>Đã bán</option>
+                    <option value="Cancelled" <%= ticket?.status === 'Cancelled' ? "selected" : "" %>>Đã hủy</option>
+                </select>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Số lượng</label>
+                            <input type="number" name="quantity" value="<%= ticket?.quantity || 1 %>" min="1" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Giá vé ($)</label>
+                            <input type="number" name="pricePerTicket" value="<%= ticket?.pricePerTicket || 0 %>" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ngày diễn ra</label>
+                        <input type="date" name="eventDate" value="<%= ticket?.eventDate || '' %>" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hình ảnh vé <%= ticket ? "(Để trống nếu không muốn đổi)" : "" %></label>
+                        <input type="file" name="imageUrl" accept="image/*">
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+            <%= ticket ? "Lưu thay đổi" : "Xác nhận tạo vé" %>
+        </button>
+
+                    <a href="/" class="back-link">← Quay lại danh sách</a>
+                </form>
+    </div>
+
+</body>
+
+</html>
